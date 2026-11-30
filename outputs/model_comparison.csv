@@ -1,0 +1,4 @@
+Model,ROC_AUC,PR_AUC,Brier
+Logistic Regression,0.8487,0.6431,0.136
+XGBoost,0.855,0.6753,0.1327
+XGBoost (calibrated),0.8553,0.6747,0.1326

@@ -1,0 +1,107 @@
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useCustomers } from '../api/hooks.js';
+import { PageHead, Tile, SegmentBadge, ActionBadge, ErrorBox, Empty, SplitToggle } from '../components/ui.jsx';
+import { money, pct, signed, num } from '../utils/format.js';
+
+const FILTERS = {
+  segment: ['Persuadable', 'Sure Thing', 'Sleeping Dog', 'Lost Cause'],
+  action: ['Targeted', 'Discount', 'Call', 'Loyalty perk', 'No action', 'Do not contact'],
+  risk: ['High', 'Medium', 'Low'],
+  contract: ['Month-to-month', 'One year', 'Two year'],
+};
+const COLS = [['id', 'Customer'], ['churn_prob', 'Churn risk'], ['clv', 'CLV'], ['uplift', 'Uplift'], [null, 'Segment'], [null, 'Action'], [null, 'Top reason'], ['exp_net', 'Exp. net']];
+
+export default function Customers() {
+  const [sp, setSp] = useSearchParams();
+  const navigate = useNavigate();
+  const params = {
+    split: sp.get('split') || 'test', segment: sp.get('segment') || '', action: sp.get('action') || '', risk: sp.get('risk') || '',
+    contract: sp.get('contract') || '', search: sp.get('search') || '', sort: sp.get('sort') || 'exp_net',
+    order: sp.get('order') || 'desc', page: Number(sp.get('page') || 1), limit: 20,
+  };
+  // URL is the single source of truth for filters, so links like /customers?action=Targeted work and back/forward behaves.
+  const set = (patch) => {
+    const next = { ...params, page: 1, ...patch };
+    const clean = Object.fromEntries(Object.entries(next).filter(([k, v]) => v !== '' && v != null && k !== 'limit'));
+    setSp(clean, { replace: true });
+  };
+  const [search, setSearch] = useState(params.search);
+  useEffect(() => { const t = setTimeout(() => search !== params.search && set({ search }), 300); return () => clearTimeout(t); }, [search]); // eslint-disable-line
+
+  const { data, isFetching, error, refetch } = useCustomers(params);
+  const sortBy = (key) => set({ sort: key, order: params.sort === key && params.order === 'desc' ? 'asc' : 'desc' });
+
+  return (
+    <>
+      <PageHead eyebrow="Ranked by expected net value" title="Customers">
+        <SplitToggle value={params.split === 'all' ? 'all' : 'test'} onChange={(v) => set({ split: v })} />
+      </PageHead>
+
+      <Tile>
+        <div className="filters">
+          <label className="field">Search ID
+            <input type="search" placeholder="e.g. 2254" value={search} onChange={(e) => setSearch(e.target.value)} />
+          </label>
+          {Object.entries(FILTERS).map(([k, opts]) => (
+            <label className="field" key={k}>{k[0].toUpperCase() + k.slice(1)}
+              <select value={params[k]} onChange={(e) => set({ [k]: e.target.value })}>
+                <option value="">All</option>
+                {opts.map((o) => <option key={o} value={o}>{o === 'Targeted' ? 'Any offer (targeted)' : o}</option>)}
+              </select>
+            </label>
+          ))}
+          <button type="button" className="btn" onClick={() => { setSearch(''); setSp({}, { replace: true }); }}>Reset</button>
+        </div>
+      </Tile>
+
+      {error && <ErrorBox error={error} retry={refetch} />}
+      {data && (
+        <Tile className="busy-dim" aria-busy={isFetching}>
+          <div className="tile-head">
+            <h2 className="tile-title">{num(data.total)} customers</h2>
+            {isFetching && <span className="note">Updating…</span>}
+          </div>
+          {data.items.length === 0 ? <Empty>No customers match these filters.</Empty> : (
+            <div className="table-wrap">
+              <table className="data">
+                <thead>
+                  <tr>
+                    {COLS.map(([key, text]) => (
+                      <th key={text} className={['clv', 'exp_net', 'churn_prob', 'uplift'].includes(key) ? 'num' : ''}
+                        aria-sort={params.sort === key ? (params.order === 'asc' ? 'ascending' : 'descending') : undefined}>
+                        {key ? <button className="th-btn" onClick={() => sortBy(key)}>{text}{params.sort === key ? (params.order === 'asc' ? ' ↑' : ' ↓') : ''}</button> : text}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.items.map((c) => (
+                    <tr key={c.customerId} className="clickable" onClick={() => navigate(`/customers/${c.customerId}`)}>
+                      <td><a href={`/customers/${c.customerId}`} onClick={(e) => { e.preventDefault(); navigate(`/customers/${c.customerId}`); }}><b>{c.customerId}</b></a>
+                        <div className="note">{c.features.contract} · {c.features.tenure_months} mo</div></td>
+                      <td className={`num risk-${c.score.risk_level}`}>{pct(c.score.churn_prob, 0)}</td>
+                      <td className="num">{money(c.score.clv)}</td>
+                      <td className="num">{signed(c.score.uplift)}</td>
+                      <td><SegmentBadge segment={c.decision.segment} /></td>
+                      <td><ActionBadge action={c.decision.action} /></td>
+                      <td className="note">{c.reasons?.[0] ? `${c.reasons[0].feature.replace(/_/g, ' ')} = ${c.reasons[0].value}` : '–'}</td>
+                      <td className="num"><b>{c.decision.exp_net ? money(c.decision.exp_net) : '–'}</b></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <div className="pager">
+            <span className="muted">Page {data.page} of {Math.max(1, data.pages)}</span>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button className="btn" disabled={data.page <= 1} onClick={() => set({ page: data.page - 1 })}>← Prev</button>
+              <button className="btn" disabled={data.page >= data.pages} onClick={() => set({ page: data.page + 1 })}>Next →</button>
+            </div>
+          </div>
+        </Tile>
+      )}
+    </>
+  );
+}

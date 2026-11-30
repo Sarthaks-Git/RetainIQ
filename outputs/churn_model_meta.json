@@ -1,0 +1,34 @@
+{
+  "features": [
+    "gender",
+    "senior_citizen",
+    "partner",
+    "dependents",
+    "tenure_months",
+    "phone_service",
+    "multiple_lines",
+    "internet_service",
+    "online_security",
+    "online_backup",
+    "device_protection",
+    "tech_support",
+    "streaming_tv",
+    "streaming_movies",
+    "contract",
+    "paperless_billing",
+    "payment_method",
+    "monthly_charges",
+    "total_charges"
+  ],
+  "threshold": 0.3,
+  "target": "churn",
+  "model": "XGBoost, tuned, isotonic-calibrated",
+  "best_params": {
+    "clf__colsample_bytree": 0.7783331011414365,
+    "clf__learning_rate": 0.02999749158180029,
+    "clf__max_depth": 4,
+    "clf__min_child_weight": 8,
+    "clf__n_estimators": 249,
+    "clf__subsample": 0.6571467271687763
+  }
+}

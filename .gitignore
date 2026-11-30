@@ -1,0 +1,16 @@
+# dependencies / builds
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# local tooling / OS
+.playwright-mcp/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# secrets
+.env

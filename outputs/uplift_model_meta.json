@@ -1,0 +1,32 @@
+{
+  "features": [
+    "gender",
+    "senior_citizen",
+    "partner",
+    "dependents",
+    "tenure_months",
+    "phone_service",
+    "multiple_lines",
+    "internet_service",
+    "online_security",
+    "online_backup",
+    "device_protection",
+    "tech_support",
+    "streaming_tv",
+    "streaming_movies",
+    "contract",
+    "paperless_billing",
+    "payment_method",
+    "monthly_charges",
+    "total_charges"
+  ],
+  "learner": "T-Learner",
+  "outcome": "retained = 1 - churn_sim",
+  "cv_qini": {
+    "S-Learner": 0.02860454965112013,
+    "T-Learner": 0.029585819296128392,
+    "X-Learner": 0.029044389969044383
+  },
+  "test_qini": 0.028,
+  "note": "Treatment effect is SIMULATED; uplift = P(retain|offer) - P(retain|no offer)"
+}

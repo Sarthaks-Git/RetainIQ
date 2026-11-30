@@ -1,0 +1,28 @@
+{
+  "features": [
+    "gender",
+    "senior_citizen",
+    "partner",
+    "dependents",
+    "tenure_months",
+    "phone_service",
+    "multiple_lines",
+    "internet_service",
+    "online_security",
+    "online_backup",
+    "device_protection",
+    "tech_support",
+    "streaming_tv",
+    "streaming_movies",
+    "contract",
+    "paperless_billing",
+    "payment_method",
+    "monthly_charges",
+    "total_charges"
+  ],
+  "target": "clv",
+  "model": "XGBoost",
+  "test_r2": 0.198,
+  "test_mae": 902.099,
+  "note": "clv is the dataset-provided CLTV estimate, not observed revenue"
+}

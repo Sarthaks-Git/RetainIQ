@@ -1,0 +1,110 @@
+/* ============================================================
+   Charts + motion layer.
+   Rule: data changes animate with transform / opacity (GPU), never width/height,
+   and layouts are fixed so new data never shifts the page.
+   ============================================================ */
+
+/* ---------- decile chart ---------- */
+.decile { display: flex; flex-direction: column; gap: 8px; }
+.decile-cols { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+.decile-col { all: unset; display: flex; flex-direction: column; align-items: stretch; cursor: pointer; border-radius: 6px;
+  transition: opacity 160ms var(--ease); }
+.decile-col:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.decile-pos-area, .decile-neg-area { display: flex; }
+.decile-pos-area { align-items: flex-end; }
+.decile-neg-area { align-items: flex-start; }
+.decile-zero { height: 2px; background: currentColor; opacity: .9; }
+.bar-pos, .bar-neg { display: block; width: 100%; height: 100%; will-change: transform;
+  transition: transform var(--dur-data) var(--ease-in-out), box-shadow 160ms var(--ease), filter 160ms var(--ease); }
+.bar-pos { background: var(--accent); border-radius: 4px 4px 0 0; transform-origin: bottom; }
+.bar-neg { background: var(--grey-2); border-radius: 0 0 4px 4px; transform-origin: top; }
+.tile.dark .bar-neg { background: #6b6b73; }
+.decile-label { font-size: 11px; text-align: center; padding-top: 4px; opacity: .75; transition: opacity 160ms var(--ease); }
+.decile.has-active .decile-col:not(.active) { opacity: .38; }
+.decile-col.active .bar-pos { box-shadow: 0 0 0 1px rgba(255, 106, 31, .9), 0 0 18px 3px rgba(255, 106, 31, .55); filter: brightness(1.08); }
+.decile-col.active .bar-neg { box-shadow: 0 0 0 1px rgba(161, 161, 170, .9), 0 0 16px 2px rgba(161, 161, 170, .5); }
+.decile-col.active .decile-label { opacity: 1; font-weight: 700; }
+.decile-readout { min-height: 22px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; align-items: center;
+  font-style: normal; text-align: left; margin: 0; }
+.readout-hint { opacity: .65; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+/* ---------- donut ---------- */
+.donut-wrap { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; position: relative; }
+.donut-svg { flex: none; width: 140px; height: 140px; overflow: visible; }
+.donut-ring { fill: none; stroke: var(--ink); stroke-width: 2; }
+.donut-arc { fill: none; stroke-width: 24; cursor: pointer;
+  transition: stroke-dasharray var(--dur-data) var(--ease-in-out), stroke-dashoffset var(--dur-data) var(--ease-in-out),
+              opacity 160ms var(--ease), filter 160ms var(--ease); }
+.donut-hole-svg { fill: var(--surface); stroke: var(--ink); stroke-width: 2; pointer-events: none; }
+.donut-wrap.has-active .donut-arc:not(.active) { opacity: .35; }
+.donut-arc.active { filter: drop-shadow(0 0 6px rgba(255, 106, 31, .7)); }
+.donut-center { position: absolute; left: 0; top: 50%; width: 140px; transform: translateY(-50%); display: flex;
+  flex-direction: column; align-items: center; pointer-events: none; }
+.donut-center b { font-size: 20px; }
+.donut-center .note { font-size: 10.5px; line-height: 1.15; max-width: 64px; text-align: center; }
+.donut-list { flex: 1; min-width: 200px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; font-size: 14px; }
+.donut-item { all: unset; display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; cursor: pointer;
+  transition: background-color 160ms var(--ease), opacity 160ms var(--ease); }
+.donut-item:focus-visible { outline: 3px solid var(--accent); }
+.donut-item b { margin-left: auto; font-family: var(--mono); }
+.donut-item.active { background: #fff1e8; }
+.donut-wrap.has-active .donut-item:not(.active) { opacity: .5; }
+.sw { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--ink); flex: none; }
+
+/* ---------- bar lists ---------- */
+.barlist { display: flex; flex-direction: column; gap: 12px; font-size: 14px; }
+.barlist-row { display: flex; flex-direction: column; gap: 5px; }
+.barlist-top { display: flex; justify-content: space-between; gap: 10px; white-space: nowrap; }
+.barlist-top > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.barlist-track { height: 12px; border: 1.5px solid var(--ink); border-radius: 4px; overflow: hidden; background: var(--surface); }
+.barlist-fill { height: 100%; width: 100%; background: var(--ink); transform-origin: left; will-change: transform;
+  transition: transform var(--dur-data) var(--ease-in-out); }
+.barlist-fill.accent { background: var(--accent); }
+.barlist-fill.grey { background: var(--grey-2); }
+
+/* ---------- SHAP reasons ---------- */
+.reasons { display: flex; flex-direction: column; gap: 10px; }
+.reason { display: grid; grid-template-columns: minmax(150px, 1.2fr) 2fr auto; gap: 12px; align-items: center; font-size: 14px;
+  animation: fade-in 220ms var(--ease-out) both; }
+.reason-track { height: 12px; position: relative; background: #f4f4f2; border-radius: 4px; overflow: hidden; }
+.reason-fill { position: absolute; top: 0; bottom: 0; width: 50%; transition: transform var(--dur-data) var(--ease-in-out); }
+.reason-fill.raises { background: var(--accent); left: 50%; transform-origin: left; border-radius: 0 4px 4px 0; }
+.reason-fill.lowers { background: var(--grey-2); right: 50%; transform-origin: right; border-radius: 4px 0 0 4px; }
+.reason-mid { position: absolute; left: calc(50% - 1px); top: 0; bottom: 0; width: 2px; background: var(--ink); z-index: 1; }
+@media (max-width: 760px) { .reason { grid-template-columns: 1fr; gap: 4px; } }
+
+/* ---------- numbers ---------- */
+.tnum, .kpi-value, .stat b, table.data .num { font-variant-numeric: tabular-nums; }   /* digits don't jiggle while counting */
+
+/* ---------- entrance: once per page mount, never on data refresh ---------- */
+@keyframes rise-in { from { opacity: 0; transform: translateY(10px) scale(.985); } }
+@keyframes fade-in { from { opacity: 0; } }
+.page-head { animation: fade-in 240ms var(--ease-out) both; }
+.bento > *, .main > .tile { animation: rise-in 360ms var(--ease-out) both; }
+.bento > :nth-child(2) { animation-delay: 40ms; }  .bento > :nth-child(3) { animation-delay: 80ms; }
+.bento > :nth-child(4) { animation-delay: 120ms; } .bento > :nth-child(5) { animation-delay: 160ms; }
+.bento > :nth-child(6) { animation-delay: 200ms; } .bento > :nth-child(7) { animation-delay: 240ms; }
+.bento > :nth-child(n+8) { animation-delay: 280ms; }
+
+/* ---------- busy: dim gently instead of swapping to skeletons (no layout jump) ---------- */
+.busy-dim { transition: opacity 220ms var(--ease); }
+.busy-dim[aria-busy='true'] { opacity: .6; }
+
+/* ---------- interactive feedback ---------- */
+.btn, .seg button, .nav-link { transition: background-color 160ms var(--ease), color 160ms var(--ease), transform 120ms var(--ease-out); }
+.btn:active, .seg button:active { transform: scale(.97); }
+.rank-row, table.data td { transition: background-color 160ms var(--ease); }
+.badge { transition: background-color 200ms var(--ease), color 200ms var(--ease), border-color 200ms var(--ease); }
+input[type='range'] { cursor: pointer; }
+@media (hover: hover) and (pointer: fine) {
+  .rank-row:hover b:first-of-type { text-decoration: underline; }
+}
+
+/* ---------- reduced motion: keep fades, drop movement and long morphs ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-data: 1ms; }
+  .bento > *, .main > .tile { animation-name: fade-in; animation-duration: 200ms; }
+  .btn:active, .seg button:active { transform: none; }
+}

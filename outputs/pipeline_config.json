@@ -1,0 +1,14 @@
+{
+  "COST": {
+    "Discount": 15,
+    "Call": 5,
+    "Loyalty perk": 8
+  },
+  "UPLIFT_MIN": 0.2716204524040222,
+  "SLEEPING_DOG": -0.16876055300235748,
+  "CHURN_HIGH": 0.5,
+  "CLIP": [
+    0.01,
+    0.99
+  ]
+}

@@ -41,6 +41,17 @@ cd ../client && npm install
 
 MongoDB must be running (the Windows service `MongoDB`). Configuration is in `server/.env` (see `.env.example`).
 
+## Share a live demo (temporary public link)
+
+With MongoDB, the ML service and the API running:
+
+```bash
+cd client && npm run share                                    # production build on http://localhost:4173
+npx cloudflared tunnel --url http://localhost:4173            # second terminal: prints https://….trycloudflare.com
+```
+
+The link works while your laptop and these processes keep running, and changes every time the tunnel restarts. The app has no login, so anyone with the link can use it. It only reads data, so nothing in the database can be changed.
+
 ## Tests
 
 ```bash

@@ -1,0 +1,28 @@
+# Render Blueprint: two free web services.
+# Render reads this file from the repo root (New > Blueprint).
+services:
+  - type: web
+    name: retainiq-ml
+    runtime: python
+    plan: free
+    rootDir: web-mern/ml-service
+    buildCommand: pip install -r requirements-runtime.txt
+    startCommand: python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.3
+
+  - type: web
+    name: retainiq
+    runtime: node
+    plan: free
+    rootDir: web-mern
+    buildCommand: cd client && npm ci && npm run build && cd ../server && npm ci --omit=dev
+    startCommand: cd server && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGO_URI
+        sync: false   # paste your Atlas connection string in the Render dashboard
+      - key: ML_URL
+        sync: false   # paste the retainiq-ml URL, e.g. https://retainiq-ml.onrender.com

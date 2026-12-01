@@ -1,0 +1,104 @@
+/* ============================================================
+   Phone & touch layer. Capability queries (pointer / hover) for touch behaviour,
+   a width query only for the phone layout.
+   ============================================================ */
+
+/* ---------- native-feel baseline (all devices) ---------- */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }   /* no grey tap flash, no font inflation */
+button, a, select, label, input[type='range'], [role='button'] { touch-action: manipulation; }   /* no 300 ms tap delay */
+button, .btn, .nav-link, .badge, .seg, .tour-launch, .decile-col, .donut-item, .th-btn {
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;   /* long-press must not select control labels */
+}
+.shell { min-height: 100dvh; }
+.mobile-top, .mobile-only, .nav-short, .wi-sticky { display: none; }
+.wi-form { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+
+/* Touch screens: 16px inputs (iOS zooms into anything smaller), bigger slider thumbs, press feedback. */
+@media (pointer: coarse) {
+  input, select, textarea { font-size: 16px; }
+  input[type='range'] { min-height: 40px; }
+  .nav-link:active { background: #262626; }
+  table.data tr.clickable:active td, .rank-row:active, .donut-item:active { background: #f1f1ee; }
+}
+
+/* ---------- phone layout ---------- */
+@media (max-width: 760px) {
+  .shell { flex-direction: column; background: var(--bg); }
+
+  /* top bar with the logo; paints under the notch, content padded below it */
+  .mobile-top { display: flex; position: sticky; top: 0; z-index: 50; align-items: center; background: var(--ink);
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 10px; }
+  .mobile-top .brand { padding: 0; width: auto; font-size: 21px; color: #fff; }
+  .mobile-top .brand-mark { width: 18px; height: 18px; }
+
+  /* sidebar → bottom tab bar (thumb reach), clear of the home indicator */
+  .sidebar { position: fixed; inset: auto 0 0 0; height: auto; z-index: 60; flex-direction: row; flex-wrap: nowrap; gap: 2px;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); border-top: 2px solid #000; }
+  .sidebar .brand, .sidebar .status { display: none; }
+  .nav-link { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 3px; padding: 6px 2px; min-height: 54px;
+    border-radius: 10px; font-size: 11px; font-weight: 600; letter-spacing: .2px; text-transform: none; }
+  .nav-link svg { width: 21px; height: 21px; }
+  .nav-full { display: none; }
+  .nav-short { display: inline; }
+
+  .main { padding: 16px 12px calc(100px + env(safe-area-inset-bottom, 0px)); gap: 14px; }
+  .page-head { gap: 10px; padding-bottom: 12px; border-bottom-width: 2px; }
+  .page-head > div:last-child { width: 100%; }
+  .page-head > div:last-child > * { flex: 1 1 0; }
+  .page-head .seg, .page-head [data-tour='split'] { flex: 1 1 100%; display: flex; }   /* toggle gets its own full-width row */
+  .page-head [data-tour='split'] .seg { flex: 1; }
+  .page-head .seg button { flex: 1; white-space: nowrap; }
+  .page-head .btn { flex: 1 1 0; white-space: nowrap; }
+  h1.title { font-size: 28px; letter-spacing: -1px; }
+  .eyebrow { font-size: 11px; }
+
+  /* bento: two columns so KPI tiles sit side by side instead of a long single stack */
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .span-2, .span-3, .span-4 { grid-column: span 2; }
+  .row-2 { grid-row: auto; }
+  .tile { padding: 14px; border-radius: 14px; gap: 10px; }
+  .kpi-label { font-size: 11px; letter-spacing: .5px; }
+  .kpi-value { font-size: 27px; letter-spacing: -1px; }
+  .kpi-value.xl { font-size: 40px; letter-spacing: -1.6px; }
+  .kpi-sub { font-size: 12px; }
+  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .stat b { font-size: 18px; }
+
+  /* charts */
+  .decile-cols { gap: 4px; }
+  .donut-wrap { justify-content: center; gap: 14px; }
+  .donut-list { min-width: 100%; gap: 2px 8px; }
+  .barlist { gap: 10px; font-size: 13px; }
+
+  /* forms: two columns, full-width actions */
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px; }
+  .filters > .btn { grid-column: 1 / -1; }
+  .mobile-only { display: flex; }
+  .wi-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* customers table → cards */
+  table.data.cards thead { display: none; }
+  table.data.cards, table.data.cards tbody { display: block; }
+  table.data.cards tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+    grid-template-areas: 'id id net' 'churn clv upl' 'seg act act' 'reason reason reason';
+    padding: 14px 2px; border-bottom: 1px solid var(--line-soft); }
+  table.data.cards td { padding: 0; border: 0; text-align: left; }
+  table.data.cards .c-id { grid-area: id; } table.data.cards .c-net { grid-area: net; text-align: right; font-size: 16px; }
+  table.data.cards .c-churn { grid-area: churn; } table.data.cards .c-clv { grid-area: clv; } table.data.cards .c-upl { grid-area: upl; }
+  table.data.cards .c-seg { grid-area: seg; } table.data.cards .c-act { grid-area: act; } table.data.cards .c-reason { grid-area: reason; }
+  table.data.cards .c-churn, table.data.cards .c-clv, table.data.cards .c-upl { background: #f6f6f3; border-radius: 8px; padding: 6px 8px; }
+  table.data.cards td[data-label]::before { content: attr(data-label); display: block; font-family: var(--font); font-size: 10.5px;
+    font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); margin-bottom: 1px; }
+  .pager { gap: 8px; } .pager > div { flex: 1; } .pager .btn { flex: 1; }
+
+  /* what-if: live result pinned under the top bar while scrolling the inputs */
+  .wi-sticky { display: flex; position: sticky; top: calc(52px + env(safe-area-inset-top, 0px)); z-index: 40; align-items: center; gap: 10px;
+    background: var(--ink); color: #fff; border-radius: 12px; padding: 10px 14px; box-shadow: 0 5px 0 -1px var(--accent); }
+  .wi-sticky b { font-size: 22px; }
+  .wi-sticky .kpi-label { color: #d4d4d8; }
+  .wi-sticky .delta-up { color: #ff8a8a; } .wi-sticky .delta-down { color: #7ee2a0; }
+  .wi-sticky-right { margin-left: auto; }
+
+  /* guide launcher sits above the tab bar; icon only */
+  .tour-launch { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); right: 12px; }
+}

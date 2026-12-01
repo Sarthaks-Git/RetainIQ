@@ -57,12 +57,26 @@ export default function WhatIf() {
         <button className="btn" onClick={() => setForm(fromId ? { ...base.data.features } : { ...DEFAULT })}>Reset inputs</button>
       </PageHead>
 
+      {/* Phones: the result would sit below 19 inputs, so a compact live summary stays pinned at the top. */}
+      {r && (
+        <div className="wi-sticky busy-dim" aria-busy={score.isPending} aria-live="polite">
+          <span className="kpi-label">Churn</span>
+          <b className="tnum"><AnimatedNumber value={r.churn_prob} format={(x) => pct(x, 0)} /></b>
+          {b && Math.abs(r.churn_prob - b.churn_prob) > 0.005 && (
+            <span className={r.churn_prob > b.churn_prob ? 'delta-up' : 'delta-down'}>
+              {r.churn_prob > b.churn_prob ? '+' : ''}{((r.churn_prob - b.churn_prob) * 100).toFixed(0)} pts
+            </span>
+          )}
+          <span className="wi-sticky-right"><SegmentBadge segment={r.segment} /></span>
+        </div>
+      )}
+
       <div className="bento">
-        <Tile className="span-2 row-2" title="Customer inputs" aside="change anything: the score updates live">
-          <form className="filters" onSubmit={(e) => e.preventDefault()} style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))' }}>
+        <Tile data-tour="wi-inputs" className="span-2 row-2" title="Customer inputs" aside="change anything: the score updates live">
+          <form className="filters wi-form" onSubmit={(e) => e.preventDefault()}>
             {Object.keys(DEFAULT).map((k) => NUMERIC[k] ? (
               <label className="field" key={k}>{label(k)}
-                <input type="number" min={NUMERIC[k][0]} max={NUMERIC[k][1]} step={NUMERIC[k][2]} value={form[k]}
+                <input type="number" inputMode={NUMERIC[k][2] === 1 ? 'numeric' : 'decimal'} enterKeyHint="done" min={NUMERIC[k][0]} max={NUMERIC[k][1]} step={NUMERIC[k][2]} value={form[k]}
                   onChange={(e) => update(k, e.target.value === '' ? '' : Number(e.target.value))} />
               </label>
             ) : (
@@ -75,7 +89,7 @@ export default function WhatIf() {
           </form>
         </Tile>
 
-        <Tile className="dark span-2 busy-dim" aria-busy={score.isPending && !!r} title="Prediction" aside={score.isPending ? 'scoring…' : last ? `${last.ms} ms` : ''}>
+        <Tile data-tour="wi-pred" className="dark span-2 busy-dim" aria-busy={score.isPending && !!r} title="Prediction" aside={score.isPending ? 'scoring…' : last ? `${last.ms} ms` : ''}>
           {score.error && <ErrorBox error={score.error} />}
           {r && (
             <div className="stat-grid" style={{ color: 'var(--ink)' }}>
@@ -92,7 +106,7 @@ export default function WhatIf() {
           )}
         </Tile>
 
-        <Tile className="span-2" title="Why" aside="SHAP drivers for these inputs">
+        <Tile data-tour="wi-why" className="span-2" title="Why" aside="SHAP drivers for these inputs">
           {r ? <ReasonBars reasons={r.reasons} /> : <span className="note">Waiting for the first score…</span>}
         </Tile>
       </div>

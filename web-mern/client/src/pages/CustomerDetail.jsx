@@ -24,7 +24,7 @@ export default function CustomerDetail() {
       <PageHead eyebrow={`Customer · ${c.split} set`} title={c.customerId}>
         <SegmentBadge segment={d.segment} />
         <Link className="btn" to="/customers">← All customers</Link>
-        <Link className="btn primary" to={`/what-if?from=${c.customerId}`}>Open in what-if</Link>
+        <Link data-tour="cust-whatif" className="btn primary" to={`/what-if?from=${c.customerId}`}>Open in what-if</Link>
       </PageHead>
 
       <p className="muted" style={{ margin: 0 }}>
@@ -32,10 +32,10 @@ export default function CustomerDetail() {
       </p>
 
       <div className="bento">
-        <Kpi label="Churn risk" value={<span className={`risk-${s.risk_level}`}>{pct(s.churn_prob, 0)}</span>} sub={`${s.risk_level} risk`} />
-        <Kpi label="Lifetime value" value={money(s.clv)} sub="estimated CLV" />
-        <Kpi label="Offer uplift" value={signed(s.uplift)} sub={MEANING[d.segment]} />
-        <Tile className={targeted ? 'accent' : d.action === 'Do not contact' ? 'dark' : ''} title="Recommended action">
+        <Kpi data-tour="cust-kpi" label="Churn risk" value={<span className={`risk-${s.risk_level}`}>{pct(s.churn_prob, 0)}</span>} sub={`${s.risk_level} risk`} />
+        <Kpi data-tour="cust-kpi" label="Lifetime value" value={money(s.clv)} sub="estimated CLV" />
+        <Kpi data-tour="cust-kpi" label="Offer uplift" value={signed(s.uplift)} sub={MEANING[d.segment]} />
+        <Tile className={targeted ? 'accent' : d.action === 'Do not contact' ? 'dark' : ''} title="Recommended action" data-tour="cust-action">
           <span className="kpi-value" style={{ fontSize: 32 }}>{d.action}</span>
           <span className="kpi-sub">
             {targeted ? `Cost ${money(d.cost)} · expected net ${money(d.exp_net)} · ROI ${Math.round(d.roi)}×`
@@ -43,7 +43,7 @@ export default function CustomerDetail() {
           </span>
         </Tile>
 
-        <Tile className="span-2" title="Why this customer is at risk" aside="top SHAP drivers">
+        <Tile data-tour="cust-why" className="span-2" title="Why this customer is at risk" aside="top SHAP drivers">
           <ReasonBars reasons={c.reasons} />
           <p className="note" style={{ margin: 0 }}>Each bar is that feature’s push on the churn prediction (log-odds), grouped back to the original feature.</p>
         </Tile>
@@ -56,7 +56,7 @@ export default function CustomerDetail() {
           </div>
         </Tile>
 
-        <Tile className="span-4" title="Check against the hidden truth" aside="simulated data · for evaluation only">
+        <Tile data-tour="cust-truth" className="span-4" title="Check against the hidden truth" aside="simulated data · for evaluation only">
           <div className="stat-grid">
             <div className="stat"><span>Actually churned</span><b>{c.actual.churned ? 'Yes' : 'No'}</b></div>
             <div className="stat"><span>Dataset CLV</span><b>{money(c.actual.clv)}</b></div>

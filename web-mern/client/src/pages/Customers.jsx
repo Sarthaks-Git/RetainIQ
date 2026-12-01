@@ -38,7 +38,7 @@ export default function Customers() {
         <SplitToggle value={params.split === 'all' ? 'all' : 'test'} onChange={(v) => set({ split: v })} />
       </PageHead>
 
-      <Tile>
+      <Tile data-tour="filters">
         <div className="filters">
           <label className="field">Search ID
             <input type="search" placeholder="e.g. 2254" value={search} onChange={(e) => setSearch(e.target.value)} />
@@ -51,6 +51,17 @@ export default function Customers() {
               </select>
             </label>
           ))}
+          {/* Phones hide the table headers, so sorting moves into this dropdown (hidden on larger screens). */}
+          <label className="field mobile-only" data-tour="sort">Sort by
+            <select value={`${params.sort}:${params.order}`} onChange={(e) => { const [sort, order] = e.target.value.split(':'); set({ sort, order }); }}>
+              <option value="exp_net:desc">Expected net ↓</option>
+              <option value="churn_prob:desc">Churn risk ↓</option>
+              <option value="clv:desc">Lifetime value ↓</option>
+              <option value="uplift:desc">Uplift ↓</option>
+              <option value="uplift:asc">Uplift ↑ (backfires first)</option>
+              <option value="id:asc">Customer ID A→Z</option>
+            </select>
+          </label>
           <button type="button" className="btn" onClick={() => { setSearch(''); setSp({}, { replace: true }); }}>Reset</button>
         </div>
       </Tile>
@@ -64,9 +75,9 @@ export default function Customers() {
           </div>
           {data.items.length === 0 ? <Empty>No customers match these filters.</Empty> : (
             <div className="table-wrap">
-              <table className="data">
+              <table className="data cards">
                 <thead>
-                  <tr>
+                  <tr data-tour="table-head">
                     {COLS.map(([key, text]) => (
                       <th key={text} className={['clv', 'exp_net', 'churn_prob', 'uplift'].includes(key) ? 'num' : ''}
                         aria-sort={params.sort === key ? (params.order === 'asc' ? 'ascending' : 'descending') : undefined}>
@@ -76,24 +87,24 @@ export default function Customers() {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.items.map((c) => (
-                    <tr key={c.customerId} className="clickable" onClick={() => navigate(`/customers/${c.customerId}`)}>
-                      <td><a href={`/customers/${c.customerId}`} onClick={(e) => { e.preventDefault(); navigate(`/customers/${c.customerId}`); }}><b>{c.customerId}</b></a>
+                  {data.items.map((c, i) => (
+                    <tr key={c.customerId} data-tour={i === 0 ? 'first-row' : undefined} className="clickable" onClick={() => navigate(`/customers/${c.customerId}`)}>
+                      <td className="c-id"><a href={`/customers/${c.customerId}`} onClick={(e) => { e.preventDefault(); navigate(`/customers/${c.customerId}`); }}><b>{c.customerId}</b></a>
                         <div className="note">{c.features.contract} · {c.features.tenure_months} mo</div></td>
-                      <td className={`num risk-${c.score.risk_level}`}>{pct(c.score.churn_prob, 0)}</td>
-                      <td className="num">{money(c.score.clv)}</td>
-                      <td className="num">{signed(c.score.uplift)}</td>
-                      <td><SegmentBadge segment={c.decision.segment} /></td>
-                      <td><ActionBadge action={c.decision.action} /></td>
-                      <td className="note">{c.reasons?.[0] ? `${c.reasons[0].feature.replace(/_/g, ' ')} = ${c.reasons[0].value}` : '–'}</td>
-                      <td className="num"><b>{c.decision.exp_net ? money(c.decision.exp_net) : '–'}</b></td>
+                      <td className={`num c-churn risk-${c.score.risk_level}`} data-label="Churn">{pct(c.score.churn_prob, 0)}</td>
+                      <td className="num c-clv" data-label="CLV">{money(c.score.clv)}</td>
+                      <td className="num c-upl" data-label="Uplift">{signed(c.score.uplift)}</td>
+                      <td className="c-seg"><SegmentBadge segment={c.decision.segment} /></td>
+                      <td className="c-act"><ActionBadge action={c.decision.action} /></td>
+                      <td className="note c-reason">{c.reasons?.[0] ? `${c.reasons[0].feature.replace(/_/g, ' ')} = ${c.reasons[0].value}` : '–'}</td>
+                      <td className="num c-net"><b>{c.decision.exp_net ? money(c.decision.exp_net) : '–'}</b></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
           )}
-          <div className="pager">
+          <div className="pager" data-tour="pager">
             <span className="muted">Page {data.page} of {Math.max(1, data.pages)}</span>
             <div style={{ display: 'flex', gap: 8 }}>
               <button className="btn" disabled={data.page <= 1} onClick={() => set({ page: data.page - 1 })}>← Prev</button>

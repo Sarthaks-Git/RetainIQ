@@ -15,7 +15,7 @@ export default function Dashboard() {
   return (
     <>
       <PageHead eyebrow={split === 'test' ? 'Test set · customers the models never saw' : 'All 7,043 customers'} title="Who to save, and how.">
-        <SplitToggle value={split} onChange={setSplit} />
+        <span data-tour="split"><SplitToggle value={split} onChange={setSplit} /></span>
         <Link className="btn primary" to="/customers?action=Targeted">View action list</Link>
       </PageHead>
 
@@ -32,12 +32,12 @@ function DashboardBody({ d, busy }) {
   const blanket = d.policies.find((p) => p.policy.startsWith('Blanket'));
   return (
     <div className="bento busy-dim" aria-busy={busy}>
-      <Tile className="dark span-2 row-2" title="Expected net value of the campaign">
+      <Tile className="dark span-2 row-2" title="Expected net value of the campaign" data-tour="hero">
         <span className="kpi-value xl"><AnimatedNumber value={k.expectedNet} format={money} /></span>
         <span className="muted">
           <AnimatedNumber value={k.targeted} format={num} /> customers · <AnimatedNumber value={k.spend} format={money} /> spend · ROI <AnimatedNumber value={k.roi} format={(v) => v.toFixed(1)} />×
         </span>
-        <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }} data-tour="decile">
           <span className="kpi-label" style={{ color: '#d4d4d8' }}>True offer effect by predicted-uplift decile</span>
           <DecileChart deciles={d.deciles} dark height={110} />
           <div className="legend" style={{ color: '#d4d4d8' }}>
@@ -47,21 +47,21 @@ function DashboardBody({ d, busy }) {
         </div>
       </Tile>
 
-      <Kpi label="Predicted churn" num={k.predictedChurnRate} format={(v) => pct(v)} sub={k.actualChurnRate != null ? `actual ${pct(k.actualChurnRate)}` : null} />
-      <Kpi label="Revenue at risk" num={k.revenueAtRisk} format={(v) => money(v, { compact: true })} sub="lifetime value × churn risk" />
+      <Kpi data-tour="kpi" label="Predicted churn" num={k.predictedChurnRate} format={(v) => pct(v)} sub={k.actualChurnRate != null ? `actual ${pct(k.actualChurnRate)}` : null} />
+      <Kpi data-tour="kpi" label="Revenue at risk" num={k.revenueAtRisk} format={(v) => money(v, { compact: true })} sub="lifetime value × churn risk" />
 
-      <Tile className="span-2" title="Customer segments" aside="hover to focus a segment">
+      <Tile data-tour="segments" className="span-2" title="Customer segments" aside="hover to focus a segment">
         <SegmentDonut segments={d.segments} />
       </Tile>
 
-      <Tile className="span-2" title="Three ways to spend the budget" aside="net value on simulated true effects">
+      <Tile data-tour="policies" className="span-2" title="Three ways to spend the budget" aside="net value on simulated true effects">
         <PolicyBars policies={d.policies} />
         <p className="note" style={{ margin: 0 }}>
           RetainIQ: ROI {ours.roi.toFixed(0)}× and {ours.sleepingDogsHit} customers harmed, vs ROI {blanket.roi.toFixed(0)}× and {blanket.sleepingDogsHit} harmed for a blanket discount.
         </p>
       </Tile>
 
-      <Tile className="span-2 row-2" title="Act on these first" aside={<Link to="/customers?action=Targeted">View all {num(k.targeted)} →</Link>}>
+      <Tile data-tour="actions" className="span-2 row-2" title="Act on these first" aside={<Link to="/customers?action=Targeted">View all {num(k.targeted)} →</Link>}>
         <div className="ranklist">
           {d.top.slice(0, 6).map((c, i) => (
             <Link key={c.customerId} to={`/customers/${c.customerId}`} className="rank-row" style={{ animation: 'fade-in 260ms var(--ease-out) both' }}>

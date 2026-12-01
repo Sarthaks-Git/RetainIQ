@@ -29,17 +29,17 @@ export default function Planner() {
       </PageHead>
 
       <Tile title="Assumptions">
-        <div className="filters" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
+        <div className="filters" data-tour="pl-costs" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
           {Object.entries(p.costs).map(([k, v]) => (
             <label className="field" key={k}>{k} cost ($)
-              <input type="number" min="0" step="1" value={v} onChange={(e) => setCost(k, e.target.value)} />
+              <input type="number" inputMode="numeric" enterKeyHint="done" min="0" step="1" value={v} onChange={(e) => setCost(k, e.target.value)} />
             </label>
           ))}
           <label className="field">Budget cap ($)
-            <input type="number" min="0" step="100" placeholder="No cap" value={p.budget} onChange={(e) => setP((s) => ({ ...s, budget: e.target.value }))} />
+            <input type="number" inputMode="numeric" enterKeyHint="done" min="0" step="100" placeholder="No cap" value={p.budget} onChange={(e) => setP((s) => ({ ...s, budget: e.target.value }))} />
           </label>
         </div>
-        <div className="filters" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', marginTop: 6 }}>
+        <div className="filters" data-tour="pl-sliders" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', marginTop: 6 }}>
           <label className="field">Target top {pct(p.topShare, 0)} by uplift
             <input type="range" min="0.05" max="0.5" step="0.01" value={p.topShare} onChange={(e) => setP((s) => ({ ...s, topShare: Number(e.target.value) }))} />
             <span className="hint">share treated as Persuadable</span>
@@ -59,18 +59,18 @@ export default function Planner() {
       {!d && !run.error && <Loading />}
       {d && (
         <div className="bento busy-dim" aria-busy={run.isPending}>
-          <Kpi className="dark" label="Expected net" num={d.kpis.expectedNet} format={(v) => money(v, { compact: true })} sub={`ROI ${d.kpis.roi}×`} />
-          <Kpi className="accent" label="Targeted" num={d.kpis.targeted} format={num} sub={d.cutByBudget ? `${d.cutByBudget} more cut by budget` : 'all eligible funded'} />
-          <Kpi label="Spend" num={d.kpis.spend} format={money} sub={p.budget ? `of ${money(Number(p.budget))} budget` : 'no cap'} />
-          <Kpi label="Cut-offs" value={<span style={{ fontSize: 26 }}>{signed(d.cutoffs.upliftMin, 3)}</span>} sub={`Persuadable ≥ this · Sleeping Dog ≤ ${signed(d.cutoffs.sleepingDog, 3)}`} />
+          <Kpi data-tour="pl-kpi" className="dark" label="Expected net" num={d.kpis.expectedNet} format={(v) => money(v, { compact: true })} sub={`ROI ${d.kpis.roi}×`} />
+          <Kpi data-tour="pl-kpi" className="accent" label="Targeted" num={d.kpis.targeted} format={num} sub={d.cutByBudget ? `${d.cutByBudget} more cut by budget` : 'all eligible funded'} />
+          <Kpi data-tour="pl-kpi" label="Spend" num={d.kpis.spend} format={money} sub={p.budget ? `of ${money(Number(p.budget))} budget` : 'no cap'} />
+          <Kpi data-tour="pl-kpi" label="Cut-offs" value={<span style={{ fontSize: 26 }}>{signed(d.cutoffs.upliftMin, 3)}</span>} sub={`Persuadable ≥ this · Sleeping Dog ≤ ${signed(d.cutoffs.sleepingDog, 3)}`} />
 
           <Tile className="span-2" title="Segments under these rules"><SegmentDonut segments={d.segments} /></Tile>
-          <Tile className="span-2" title="Policy comparison" aside="on simulated true effects">
+          <Tile data-tour="pl-policies" className="span-2" title="Policy comparison" aside="on simulated true effects">
             <PolicyBars policies={d.policies} />
             <div className="note">Sleeping dogs hit: {d.policies.map((x) => `${x.policy.split(' (')[0]} ${x.sleepingDogsHit}`).join(' · ')}</div>
           </Tile>
 
-          <Tile className="span-3" title="Who gets funded first" aside="top 15 by expected net">
+          <Tile data-tour="pl-top" className="span-3" title="Who gets funded first" aside="top 15 by expected net">
             <div className="table-wrap">
               <table className="data">
                 <thead><tr><th>#</th><th>Customer</th><th className="num">Churn</th><th className="num">CLV</th><th className="num">Uplift</th><th>Action</th><th className="num">Cost</th><th className="num">Exp. net</th></tr></thead>

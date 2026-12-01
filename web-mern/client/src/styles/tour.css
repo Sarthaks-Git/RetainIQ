@@ -1,0 +1,65 @@
+/* ============================================================
+   Guided tour overlay: dim + spotlight + step card.
+   Motion: spotlight and card glide between steps (transform), content cross-fades.
+   ============================================================ */
+:root { --dur-tour: 340ms; }
+
+.tour-root { position: fixed; inset: 0; z-index: 1000; pointer-events: none; animation: fade-in 220ms var(--ease-out) both; }
+
+/* Full dim only for centred steps; otherwise the spotlight's huge shadow does the dimming. */
+.tour-dim { position: fixed; inset: 0; background: rgba(12, 12, 12, .68); opacity: 0; transition: opacity 240ms var(--ease); }
+.tour-dim.full { opacity: 1; }
+
+.tour-spot { position: fixed; left: 0; top: 0; border-radius: 18px; will-change: transform;
+  box-shadow: 0 0 0 3px var(--accent), 0 0 24px 6px rgba(255, 106, 31, .45), 0 0 0 200vmax rgba(12, 12, 12, .68);
+  transition: transform var(--dur-tour) var(--ease-in-out), width var(--dur-tour) var(--ease-in-out),
+              height var(--dur-tour) var(--ease-in-out), opacity 200ms var(--ease); }
+
+.tour-card { position: fixed; left: 0; top: 0; pointer-events: auto; background: var(--surface); color: var(--ink);
+  border: var(--border); border-radius: var(--radius); box-shadow: 6px 6px 0 var(--ink); padding: 18px 18px 14px;
+  transition: transform var(--dur-tour) var(--ease-in-out); animation: tour-card-in 260ms var(--ease-out) both; }
+@keyframes tour-card-in { from { opacity: 0; scale: .96; } }
+.tour-card { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.tour-card.dragging { cursor: grabbing; transition: none; box-shadow: 10px 10px 0 var(--ink); }
+.tour-card button { cursor: pointer; }
+.tour-grip-label { display: inline-flex; align-items: center; gap: 7px; }
+.tour-grip { color: var(--grey-2); transition: color 160ms var(--ease); }
+.tour-card.dragging .tour-grip { color: var(--ink); }
+.tour-card-inner { animation: fade-in 200ms var(--ease-out) both; padding-right: 22px; }
+.tour-meta { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: .8px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.tour-title { margin: 0 0 6px; font-size: 20px; font-weight: 700; letter-spacing: -.4px; line-height: 1.2; }
+.tour-body { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.tour-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; }
+.tour-dots { display: flex; gap: 5px; flex-wrap: wrap; }
+.tour-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--grey-1); border: 1.5px solid var(--ink);
+  transition: background-color 200ms var(--ease), transform 200ms var(--ease-out); }
+.tour-dots span.done { background: var(--ink); }
+.tour-dots span.on { background: var(--accent); transform: scale(1.25); }
+.tour-btns { display: flex; gap: 8px; }
+.tour-btn { min-height: 40px; padding: 0 14px; }
+.tour-close { all: unset; position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; display: grid; place-items: center;
+  border-radius: 8px; cursor: pointer; transition: background-color 160ms var(--ease); }
+.tour-close:focus-visible { outline: 3px solid var(--accent); }
+
+/* Launcher */
+.tour-launch { position: fixed; right: 22px; bottom: 22px; z-index: 900; display: inline-flex; align-items: center; gap: 8px;
+  min-height: 46px; padding: 0 16px 0 13px; border: 2px solid var(--ink); border-radius: 999px; background: var(--ink); color: #fff;
+  font: inherit; font-weight: 700; font-size: 13px; letter-spacing: .5px; text-transform: uppercase; cursor: pointer;
+  box-shadow: 4px 4px 0 var(--accent); transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+  animation: rise-in 360ms 600ms var(--ease-out) both; }
+.tour-launch:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--accent); }
+@media (hover: hover) and (pointer: fine) {
+  .tour-card:hover .tour-grip { color: var(--ink); }
+  .tour-close:hover { background: #f2f2f0; }
+  .tour-launch:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--accent); }
+}
+@media (max-width: 760px) {
+  .tour-launch span { display: none; }
+  .tour-launch { padding: 0 13px; right: 14px; bottom: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-tour: 1ms; }
+  .tour-launch { animation-name: fade-in; }
+}

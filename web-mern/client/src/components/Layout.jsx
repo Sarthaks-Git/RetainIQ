@@ -1,6 +1,7 @@
 import { NavLink, Link, Outlet, useLocation } from 'react-router-dom';
 import { PageErrorBoundary } from './ui.jsx';
 import { useHealth } from '../api/hooks.js';
+import { TourProvider, TourButton } from '../tour/Tour.jsx';
 
 const I = {
   grid: <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />,
@@ -14,11 +15,12 @@ const Icon = ({ d }) => (
 );
 
 const LINKS = [
-  ['/', 'Dashboard', I.grid],
-  ['/customers', 'Customers', I.users],
-  ['/what-if', 'Score / what-if', I.sliders],
-  ['/planner', 'Campaign planner', I.target],
-  ['/models', 'Models', I.chip],
+  // [path, full label (sidebar), short label (phone tab bar), icon]
+  ['/', 'Dashboard', 'Home', I.grid],
+  ['/customers', 'Customers', 'Customers', I.users],
+  ['/what-if', 'Score / what-if', 'What-if', I.sliders],
+  ['/planner', 'Campaign planner', 'Planner', I.target],
+  ['/models', 'Models', 'Models', I.chip],
 ];
 
 function Status() {
@@ -40,17 +42,24 @@ function Status() {
 export default function Layout() {
   const { pathname } = useLocation();
   return (
+    <TourProvider>
     <div className="shell">
-      <nav className="sidebar" aria-label="Main">
+      {/* Phone-only top bar (the sidebar becomes a bottom tab bar on phones) */}
+      <header className="mobile-top">
         <Link to="/" className="brand"><span className="brand-mark" aria-hidden="true" />RETAIN/IQ</Link>
-        {LINKS.map(([to, text, d]) => (
+      </header>
+      <nav className="sidebar" aria-label="Main" data-tour="nav">
+        <Link to="/" className="brand"><span className="brand-mark" aria-hidden="true" />RETAIN/IQ</Link>
+        {LINKS.map(([to, text, short, d]) => (
           <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
-            <Icon d={d} />{text}
+            <Icon d={d} /><span className="nav-full">{text}</span><span className="nav-short" aria-hidden="true">{short}</span>
           </NavLink>
         ))}
         <Status />
       </nav>
       <main className="main" id="main"><PageErrorBoundary resetKey={pathname}><Outlet /></PageErrorBoundary></main>
+      <TourButton />
     </div>
+    </TourProvider>
   );
 }

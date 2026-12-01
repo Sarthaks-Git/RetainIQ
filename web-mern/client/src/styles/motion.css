@@ -73,7 +73,12 @@
 .reason-fill.raises { background: var(--accent); left: 50%; transform-origin: left; border-radius: 0 4px 4px 0; }
 .reason-fill.lowers { background: var(--grey-2); right: 50%; transform-origin: right; border-radius: 4px 0 0 4px; }
 .reason-mid { position: absolute; left: calc(50% - 1px); top: 0; bottom: 0; width: 2px; background: var(--ink); z-index: 1; }
-@media (max-width: 760px) { .reason { grid-template-columns: 1fr; gap: 4px; } }
+@media (max-width: 760px) {
+  .reason { grid-template-columns: 1fr; gap: 4px; }
+  /* Ranked list on phones: id · badge · value on one line, risk/uplift underneath (was 5 columns = page overflow). */
+  .rank-row { grid-template-columns: 22px minmax(0, 1fr) auto auto; row-gap: 2px; }
+  .rank-row > span.muted:not(.mono) { grid-column: 2 / -1; grid-row: 2; font-size: 12.5px; }
+}
 
 /* ---------- numbers ---------- */
 .tnum, .kpi-value, .stat b, table.data .num { font-variant-numeric: tabular-nums; }   /* digits don't jiggle while counting */

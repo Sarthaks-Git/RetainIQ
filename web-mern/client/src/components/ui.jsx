@@ -28,9 +28,9 @@ export function Tile({ title, aside, className = '', children, ...rest }) {
 }
 
 /** KPI tile. Pass `num` + `format` to get a value that counts smoothly to each new number. */
-export function Kpi({ label, value, num, format, sub, className = '', xl }) {
+export function Kpi({ label, value, num, format, sub, className = '', xl, ...rest }) {
   return (
-    <Tile className={className}>
+    <Tile className={className} {...rest}>
       <span className="kpi-label">{label}</span>
       <span className={`kpi-value${xl ? ' xl' : ''}`}>{num !== undefined ? <AnimatedNumber value={num} format={format} /> : value}</span>
       {sub && <span className="kpi-sub muted">{sub}</span>}

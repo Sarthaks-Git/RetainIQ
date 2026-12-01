@@ -1,0 +1,10 @@
+# Only what the FastAPI service needs to run (used by Render).
+# Versions pinned to the ones the models were trained with, so the .joblib files load.
+fastapi==0.135.2
+uvicorn>=0.29
+pandas==2.3.3
+numpy==2.4.2
+scikit-learn==1.8.0
+xgboost==3.2.0
+shap==0.54.1
+joblib==1.5.3

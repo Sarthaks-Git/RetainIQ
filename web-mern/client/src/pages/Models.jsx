@@ -13,12 +13,12 @@ export default function Models() {
     <>
       <PageHead eyebrow="Evaluated live on the 1,409 test customers" title="Models" />
       <div className="bento">
-        <Kpi className="dark" label="Churn ROC-AUC" value={e.rocAuc.toFixed(3)} sub="ranks a churner above a stayer this often" />
-        <Kpi label="Churn PR-AUC" value={e.prAuc.toFixed(3)} sub={`base rate ${pct(e.baseRate)}`} />
-        <Kpi label="Brier score" value={e.brier.toFixed(3)} sub="probability error (lower is better)" />
-        <Kpi className="accent" label="Precision, top 5%" value={pct(e.topK[0].precision, 0)} sub={`${e.topK[0].lift}× better than random`} />
+        <Kpi data-tour="m-kpi" className="dark" label="Churn ROC-AUC" value={e.rocAuc.toFixed(3)} sub="ranks a churner above a stayer this often" />
+        <Kpi data-tour="m-kpi" label="Churn PR-AUC" value={e.prAuc.toFixed(3)} sub={`base rate ${pct(e.baseRate)}`} />
+        <Kpi data-tour="m-kpi" label="Brier score" value={e.brier.toFixed(3)} sub="probability error (lower is better)" />
+        <Kpi data-tour="m-kpi" className="accent" label="Precision, top 5%" value={pct(e.topK[0].precision, 0)} sub={`${e.topK[0].lift}× better than random`} />
 
-        <Tile className="span-2" title="Churn model · M1" aside={m?.churn?.model ?? ''}>
+        <Tile data-tour="m-topk" className="span-2" title="Churn model · M1" aside={m?.churn?.model ?? ''}>
           <div className="table-wrap">
             <table className="data">
               <thead><tr><th>Flagged</th><th className="num">Precision</th><th className="num">Churners caught</th><th className="num">Lift</th></tr></thead>
@@ -30,7 +30,7 @@ export default function Models() {
           {m && <p className="note" style={{ margin: 0 }}>Decision threshold {m.churn.threshold} · {num(Object.keys(m.churn.best_params).length)} tuned hyperparameters · isotonic calibration.</p>}
         </Tile>
 
-        <Tile className="span-2" title="Uplift model · M4" aside={m ? `${m.uplift.learner} · test Qini ${m.uplift.test_qini.toFixed(3)}` : 'ML service offline'}>
+        <Tile data-tour="m-uplift" className="span-2" title="Uplift model · M4" aside={m ? `${m.uplift.learner} · test Qini ${m.uplift.test_qini.toFixed(3)}` : 'ML service offline'}>
           <DecileChart deciles={data.uplift} height={110} />
           <p className="note" style={{ margin: 0 }}>True offer effect by predicted-uplift decile. Orange = offers help; grey = offers backfire.</p>
         </Tile>
@@ -68,11 +68,6 @@ export default function Models() {
             </div>
           </Tile>
         )}
-
-        <div className="callout span-4" style={{ borderLeftColor: 'var(--accent)' }}>
-          <b>Read before presenting:</b> the offer and its effect are <b>simulated</b> (the dataset has no real campaign), so uplift results show that the method
-          works, not how real customers react. CLV is the dataset’s own estimate. Models were retrained locally, so numbers differ slightly from the Colab notebooks.
-        </div>
       </div>
     </>
   );

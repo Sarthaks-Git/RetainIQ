@@ -5,6 +5,9 @@ import { PageHead, Tile, SegmentBadge, ActionBadge, ErrorBox, Loading } from '..
 import { ReasonBars } from '../components/charts.jsx';
 import { money, pct, signed, label } from '../utils/format.js';
 import { useSticky, AnimatedNumber } from '../components/motion.jsx';
+import { Select } from '../components/Select.jsx';
+import { PageIntro } from '../learn/PageIntro.jsx';
+import { Term } from '../learn/Term.jsx';
 
 // A typical new month-to-month fibre customer: a sensible starting point when no customer is chosen.
 const DEFAULT = {
@@ -53,9 +56,10 @@ export default function WhatIf() {
   return (
     <>
       <PageHead eyebrow={fromId ? `Starting from customer ${fromId}` : 'Starting from a typical new customer'} title="Score / what-if">
-        {fromId && <Link className="btn" to={`/customers/${fromId}`}>← Back to customer</Link>}
+        {fromId && <Link className="btn" to={`/app/customers/${fromId}`}>← Back to customer</Link>}
         <button className="btn" onClick={() => setForm(fromId ? { ...base.data.features } : { ...DEFAULT })}>Reset inputs</button>
       </PageHead>
+      <PageIntro page="whatif" />
 
       {/* Phones: the result would sit below 19 inputs, so a compact live summary stays pinned at the top. */}
       {r && (
@@ -76,14 +80,12 @@ export default function WhatIf() {
           <form className="filters wi-form" onSubmit={(e) => e.preventDefault()}>
             {Object.keys(DEFAULT).map((k) => NUMERIC[k] ? (
               <label className="field" key={k}>{label(k)}
-                <input type="number" inputMode={NUMERIC[k][2] === 1 ? 'numeric' : 'decimal'} enterKeyHint="done" min={NUMERIC[k][0]} max={NUMERIC[k][1]} step={NUMERIC[k][2]} value={form[k]}
+                <input data-field={k} type="number" inputMode={NUMERIC[k][2] === 1 ? 'numeric' : 'decimal'} enterKeyHint="done" min={NUMERIC[k][0]} max={NUMERIC[k][1]} step={NUMERIC[k][2]} value={form[k]}
                   onChange={(e) => update(k, e.target.value === '' ? '' : Number(e.target.value))} />
               </label>
             ) : (
               <label className="field" key={k}>{label(k)}
-                <select value={form[k]} onChange={(e) => update(k, e.target.value)}>
-                  {(cats?.[k] ?? [form[k]]).map((o) => <option key={o}>{o}</option>)}
-                </select>
+                <Select data-field={k} value={form[k]} onChange={(v) => update(k, v)} options={cats?.[k] ?? [form[k]]} />
               </label>
             ))}
           </form>
@@ -93,9 +95,9 @@ export default function WhatIf() {
           {score.error && <ErrorBox error={score.error} />}
           {r && (
             <div className="stat-grid" style={{ color: 'var(--ink)' }}>
-              <Stat name="Churn risk" n={r.churn_prob} f={(x) => pct(x, 0)} base={b && pct(b.churn_prob, 0)} delta={b && r.churn_prob - b.churn_prob} />
+              <Stat name={<Term k="churn-risk">Churn risk</Term>} n={r.churn_prob} f={(x) => pct(x, 0)} base={b && pct(b.churn_prob, 0)} delta={b && r.churn_prob - b.churn_prob} />
               <Stat name="Lifetime value" n={r.clv} f={money} base={b && money(b.clv)} />
-              <Stat name="Uplift" n={r.uplift} f={(x) => signed(x)} base={b && signed(b.uplift)} />
+              <Stat name={<Term k="uplift">Uplift</Term>} n={r.uplift} f={(x) => signed(x)} base={b && signed(b.uplift)} />
             </div>
           )}
           {r && (
@@ -106,7 +108,7 @@ export default function WhatIf() {
           )}
         </Tile>
 
-        <Tile data-tour="wi-why" className="span-2" title="Why" aside="SHAP drivers for these inputs">
+        <Tile data-tour="wi-why" className="span-2" title="Why" aside={<><Term k="shap">SHAP</Term> drivers for these inputs</>}>
           {r ? <ReasonBars reasons={r.reasons} /> : <span className="note">Waiting for the first score…</span>}
         </Tile>
       </div>

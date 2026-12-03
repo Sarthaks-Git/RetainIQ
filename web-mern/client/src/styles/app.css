@@ -129,7 +129,7 @@ table.data tr.hl td { background: #fff1e8; font-weight: 700; }
 
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .stat { border: 1.5px solid var(--ink); border-radius: var(--radius-sm); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
-.stat span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.stat > span { font-size: 12px; font-weight: 600; color: var(--muted); }
 .stat b { font-size: 22px; letter-spacing: -.5px; }
 
 .delta-up { color: var(--bad); font-weight: 700; } .delta-down { color: var(--good); font-weight: 700; }

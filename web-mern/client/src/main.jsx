@@ -7,6 +7,9 @@ import './styles/app.css';
 import './styles/motion.css';
 import './styles/tour.css';
 import './styles/mobile.css';
+import './styles/learn.css';
+import './styles/public.css';
+import './styles/controls.css';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false } },

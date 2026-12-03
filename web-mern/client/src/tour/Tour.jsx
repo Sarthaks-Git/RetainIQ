@@ -1,5 +1,6 @@
 // Guided page tour: dims the page, spotlights one section at a time and explains it.
 // Dependency-free. Keyboard: → / Enter next, ← back, Esc close.
+// Each page's guide starts by itself the first time this browser opens that page.
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { TOURS, tourKeyFor } from './steps.js';
@@ -7,9 +8,12 @@ import { TOURS, tourKeyFor } from './steps.js';
 const TourCtx = createContext({ start: () => {}, available: false });
 export const useTour = () => useContext(TourCtx);
 
-const SEEN = 'retainiq.tour.seen.';          // localStorage key prefix: remembers which tours were completed
+const SEEN = 'retainiq.tour.seen.';           // localStorage key prefix: guides this browser has finished
+const AUTO_KEY = 'retainiq.tour.auto';        // 'off' = never open guides by themselves
 const PAD = 8;                                // spotlight padding around the target
-const CARD_W = 360;
+const CARD_W = 400;
+
+const autoGuidesOn = () => localStorage.getItem(AUTO_KEY) !== 'off';
 
 export function TourProvider({ children }) {
   const { pathname } = useLocation();
@@ -18,26 +22,49 @@ export function TourProvider({ children }) {
   const [index, setIndex] = useState(0);
 
   const start = useCallback(() => { if (key) { setIndex(0); setOpen(true); } }, [key]);
-  const close = useCallback((completed) => {
-    setOpen(false);
-    if (key && completed !== undefined) localStorage.setItem(SEEN + key, '1');
-  }, [key]);
+  const close = () => { setOpen(false); if (key) localStorage.setItem(SEEN + key, '1'); };
 
   // Close if the user navigates away mid-tour.
   useEffect(() => { setOpen(false); }, [pathname]);
 
-  // First visit: auto-start the dashboard tour once the page has rendered its data.
+  // First visit to a page: start its guide once the page has rendered the section it points at first.
   useEffect(() => {
-    if (key !== 'dashboard' || localStorage.getItem(SEEN + key)) return undefined;
-    const t = setTimeout(() => { if (document.querySelector('[data-tour="hero"]')) start(); }, 1400);
-    return () => clearTimeout(t);
-  }, [key, start]);
+    if (!key || localStorage.getItem(SEEN + key) || !autoGuidesOn()) return undefined;
+    const firstTarget = TOURS[key].steps.find((s) => s.target)?.target;
+    let tries = 0;
+    let later;
+    const t = setInterval(() => {
+      tries += 1;
+      if (!firstTarget || document.querySelector(firstTarget)) { clearInterval(t); later = setTimeout(start, 600); }
+      else if (tries > 40) clearInterval(t); // the page never finished loading: don't pop up late
+    }, 250);
+    return () => { clearInterval(t); clearTimeout(later); };
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <TourCtx.Provider value={{ start, available: !!key }}>
       {children}
       {open && key && <TourOverlay tour={TOURS[key]} index={index} setIndex={setIndex} onClose={close} />}
     </TourCtx.Provider>
+  );
+}
+
+/** Ticks itself once the reader has done what the step asks (checked a few times a second). */
+function TaskCheck({ task }) {
+  const check = () => { try { return !!task.done(); } catch { return false; } };
+  const [done, setDone] = useState(check);
+  useEffect(() => {
+    if (done) return undefined;
+    const t = setInterval(() => { if (check()) setDone(true); }, 250);
+    return () => clearInterval(t);
+  }, [task, done]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className={`tour-task${done ? ' done' : ''}`} role="status">
+      <span className="tour-task-box" aria-hidden="true">
+        {done && <svg viewBox="0 0 16 16" width="12" height="12"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+      </span>
+      <span><b>{done ? 'Done. ' : 'Try it: '}</b>{task.text}</span>
+    </div>
   );
 }
 
@@ -76,7 +103,9 @@ function useTargetRect(selector, active) {
 
 function TourOverlay({ tour, index, setIndex, onClose }) {
   // Only keep steps whose target exists right now (or centred steps with no target).
-  const [steps] = useState(() => tour.steps.filter((s) => !s.target || document.querySelector(s.target)));
+  const [steps] = useState(() => tour.steps.filter((s) =>
+    !s.target || document.querySelector(s.target)));
+  const [autoOff, setAutoOff] = useState(() => !autoGuidesOn());
   const step = steps[Math.min(index, steps.length - 1)];
   const rect = useTargetRect(step?.target, true);
   const nextBtn = useRef(null);
@@ -91,8 +120,9 @@ function TourOverlay({ tour, index, setIndex, onClose }) {
   useEffect(() => { nextBtn.current?.focus({ preventScroll: true }); }, [index]);
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === 'Escape') onClose(false);
-      else if (e.key === 'ArrowRight') { e.preventDefault(); last ? onClose(true) : go(1); }
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return; // form fields keep their arrow keys (hands-on steps)
+      if (e.key === 'Escape') onClose();
+      else if (e.key === 'ArrowRight') { e.preventDefault(); last ? onClose() : go(1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
     };
     window.addEventListener('keydown', onKey);
@@ -119,7 +149,7 @@ function TourOverlay({ tour, index, setIndex, onClose }) {
     cy = lower ? 12 : vh - h - 84;
   } else if (!centred) {
     // Try below, above, right, left of the target, in that order; fall back to the bottom-right corner.
-    const CARD_H = 250, GAP = PAD + 14;
+    const CARD_H = cardRef.current?.offsetHeight ?? 300, GAP = PAD + 14;
     const clampX = (x) => Math.max(16, Math.min(vw - cardW - 16, x));
     const clampY = (y) => Math.max(16, Math.min(vh - CARD_H - 16, y));
     if (rect.y + rect.h + GAP + CARD_H < vh) { cx = clampX(rect.x + rect.w / 2 - cardW / 2); cy = rect.y + rect.h + GAP; }
@@ -136,7 +166,7 @@ function TourOverlay({ tour, index, setIndex, onClose }) {
   };
   const pos = manual ? clampPos(manual.x, manual.y) : { x: cx, y: cy };
   const onPointerDown = (e) => {
-    if (e.button !== 0 || e.target.closest('button')) return;      // buttons keep working normally
+    if (e.button !== 0 || e.target.closest('button, label, input, a')) return; // controls keep working normally
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* capture is a nicety; dragging still works */ }
     drag.current = { px: e.clientX, py: e.clientY, x: pos.x, y: pos.y };
     setDragging(true);
@@ -159,8 +189,7 @@ function TourOverlay({ tour, index, setIndex, onClose }) {
       <div ref={cardRef} className={`tour-card${dragging ? ' dragging' : ''}`} role="dialog" aria-modal="false" aria-labelledby="tour-title"
         style={{ width: cardW, transform: `translate(${pos.x}px, ${pos.y}px)` }}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}
-        onDoubleClick={(e) => { if (!e.target.closest('button')) setManual(null); }}
-        title="Drag to move · double-click to put it back">
+        onDoubleClick={(e) => { if (!e.target.closest('button')) setManual(null); }}>
         <div className="tour-card-inner" key={index}>
           <div className="tour-meta">
             <span className="tour-grip-label">
@@ -173,6 +202,18 @@ function TourOverlay({ tour, index, setIndex, onClose }) {
           </div>
           <h2 id="tour-title" className="tour-title">{step.title}</h2>
           <p className="tour-body">{step.body}</p>
+          {step.why && <p className="tour-why"><b>Why it matters</b>{step.why}</p>}
+          {step.tip && <p className="tour-tip"><b>Tip</b>{step.tip}</p>}
+          {step.task && <TaskCheck key={index} task={step.task} />}
+          {index === 0 && (
+            <label className="tour-auto">
+              <input type="checkbox" checked={autoOff} onChange={(e) => {
+                setAutoOff(e.target.checked);
+                localStorage.setItem(AUTO_KEY, e.target.checked ? 'off' : 'on');
+              }} />
+              Don’t open guides by themselves
+            </label>
+          )}
         </div>
         <div className="tour-foot">
           <div className="tour-dots" aria-hidden="true">
@@ -180,12 +221,12 @@ function TourOverlay({ tour, index, setIndex, onClose }) {
           </div>
           <div className="tour-btns">
             {index > 0 && <button type="button" className="btn tour-btn" onClick={() => go(-1)}>Back</button>}
-            <button type="button" ref={nextBtn} className="btn primary tour-btn" onClick={() => (last ? onClose(true) : go(1))}>
+            <button type="button" ref={nextBtn} className="btn primary tour-btn" onClick={() => (last ? onClose() : go(1))}>
               {last ? 'Done' : index === 0 ? 'Start' : 'Next'}
             </button>
           </div>
         </div>
-        <button type="button" className="tour-close" aria-label="Close guide" onClick={() => onClose(false)}>
+        <button type="button" className="tour-close" aria-label="Close guide" onClick={() => onClose()}>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>

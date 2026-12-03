@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { NavLink, Link, Outlet, useLocation } from 'react-router-dom';
 import { PageErrorBoundary } from './ui.jsx';
 import { useHealth } from '../api/hooks.js';
@@ -16,11 +17,11 @@ const Icon = ({ d }) => (
 
 const LINKS = [
   // [path, full label (sidebar), short label (phone tab bar), icon]
-  ['/', 'Dashboard', 'Home', I.grid],
-  ['/customers', 'Customers', 'Customers', I.users],
-  ['/what-if', 'Score / what-if', 'What-if', I.sliders],
-  ['/planner', 'Campaign planner', 'Planner', I.target],
-  ['/models', 'Models', 'Models', I.chip],
+  ['/app', 'Dashboard', 'Home', I.grid],
+  ['/app/customers', 'Customers', 'Customers', I.users],
+  ['/app/what-if', 'Score / what-if', 'What-if', I.sliders],
+  ['/app/planner', 'Campaign planner', 'Planner', I.target],
+  ['/app/models', 'Models', 'Models', I.chip],
 ];
 
 function Status() {
@@ -41,9 +42,11 @@ function Status() {
 
 export default function Layout() {
   const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]); // each page opens at the top
   return (
     <TourProvider>
     <div className="shell">
+      <a className="skip-link" href="#main">Skip to content</a>
       {/* Phone-only top bar (the sidebar becomes a bottom tab bar on phones) */}
       <header className="mobile-top">
         <Link to="/" className="brand"><span className="brand-mark" aria-hidden="true" />RETAIN/IQ</Link>
@@ -51,10 +54,11 @@ export default function Layout() {
       <nav className="sidebar" aria-label="Main" data-tour="nav">
         <Link to="/" className="brand"><span className="brand-mark" aria-hidden="true" />RETAIN/IQ</Link>
         {LINKS.map(([to, text, short, d]) => (
-          <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
+          <NavLink key={to} to={to} end={to === '/app'} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
             <Icon d={d} /><span className="nav-full">{text}</span><span className="nav-short" aria-hidden="true">{short}</span>
           </NavLink>
         ))}
+        <Link to="/learn" className="nav-learn">How RetainIQ works</Link>
         <Status />
       </nav>
       <main className="main" id="main"><PageErrorBoundary resetKey={pathname}><Outlet /></PageErrorBoundary></main>

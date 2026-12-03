@@ -5,6 +5,8 @@ import { PageHead, Tile, Kpi, SplitToggle, ErrorBox, Loading, ActionBadge } from
 import { SegmentDonut, PolicyBars, BarList } from '../components/charts.jsx';
 import { money, pct, signed, num } from '../utils/format.js';
 import { useSticky } from '../components/motion.jsx';
+import { PageIntro } from '../learn/PageIntro.jsx';
+import { Term } from '../learn/Term.jsx';
 
 const DEFAULTS = { split: 'test', costs: { Discount: 15, Call: 5, 'Loyalty perk': 8 }, topShare: 0.2, dogShare: 0.07, churnHigh: 0.5, budget: '' };
 
@@ -27,6 +29,7 @@ export default function Planner() {
         <SplitToggle value={p.split} onChange={(split) => setP((s) => ({ ...s, split }))} />
         <button className="btn" onClick={() => setP(DEFAULTS)}>Reset to M5 defaults</button>
       </PageHead>
+      <PageIntro page="planner" />
 
       <Tile title="Assumptions">
         <div className="filters" data-tour="pl-costs" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}>
@@ -41,7 +44,7 @@ export default function Planner() {
         </div>
         <div className="filters" data-tour="pl-sliders" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', marginTop: 6 }}>
           <label className="field">Target top {pct(p.topShare, 0)} by uplift
-            <input type="range" min="0.05" max="0.5" step="0.01" value={p.topShare} onChange={(e) => setP((s) => ({ ...s, topShare: Number(e.target.value) }))} />
+            <input data-field="topShare" type="range" min="0.05" max="0.5" step="0.01" value={p.topShare} onChange={(e) => setP((s) => ({ ...s, topShare: Number(e.target.value) }))} />
             <span className="hint">share treated as Persuadable</span>
           </label>
           <label className="field">Do-not-contact bottom {pct(p.dogShare, 0)}
@@ -59,7 +62,7 @@ export default function Planner() {
       {!d && !run.error && <Loading />}
       {d && (
         <div className="bento busy-dim" aria-busy={run.isPending}>
-          <Kpi data-tour="pl-kpi" className="dark" label="Expected net" num={d.kpis.expectedNet} format={(v) => money(v, { compact: true })} sub={`ROI ${d.kpis.roi}×`} />
+          <Kpi data-tour="pl-kpi" className="dark" label={<Term k="expected-net">Expected net</Term>} num={d.kpis.expectedNet} format={(v) => money(v, { compact: true })} sub={`ROI ${d.kpis.roi}×`} />
           <Kpi data-tour="pl-kpi" className="accent" label="Targeted" num={d.kpis.targeted} format={num} sub={d.cutByBudget ? `${d.cutByBudget} more cut by budget` : 'all eligible funded'} />
           <Kpi data-tour="pl-kpi" label="Spend" num={d.kpis.spend} format={money} sub={p.budget ? `of ${money(Number(p.budget))} budget` : 'no cap'} />
           <Kpi data-tour="pl-kpi" label="Cut-offs" value={<span style={{ fontSize: 26 }}>{signed(d.cutoffs.upliftMin, 3)}</span>} sub={`Persuadable ≥ this · Sleeping Dog ≤ ${signed(d.cutoffs.sleepingDog, 3)}`} />
@@ -78,7 +81,7 @@ export default function Planner() {
                   {d.top.map((c, i) => (
                     <tr key={c.customerId}>
                       <td className="mono muted">{i + 1}</td>
-                      <td><Link to={`/customers/${c.customerId}`}><b>{c.customerId}</b></Link></td>
+                      <td><Link to={`/app/customers/${c.customerId}`}><b>{c.customerId}</b></Link></td>
                       <td className="num">{pct(c.churn_prob, 0)}</td><td className="num">{money(c.clv)}</td><td className="num">{signed(c.uplift)}</td>
                       <td><ActionBadge action={c.action} /></td><td className="num">{money(c.cost)}</td><td className="num"><b>{money(c.exp_net)}</b></td>
                     </tr>

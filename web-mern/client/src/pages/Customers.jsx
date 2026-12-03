@@ -3,6 +3,9 @@ import { useEffect, useState } from 'react';
 import { useCustomers } from '../api/hooks.js';
 import { PageHead, Tile, SegmentBadge, ActionBadge, ErrorBox, Empty, SplitToggle } from '../components/ui.jsx';
 import { money, pct, signed, num } from '../utils/format.js';
+import { Select } from '../components/Select.jsx';
+import { PageIntro } from '../learn/PageIntro.jsx';
+import { Term } from '../learn/Term.jsx';
 
 const FILTERS = {
   segment: ['Persuadable', 'Sure Thing', 'Sleeping Dog', 'Lost Cause'],
@@ -37,6 +40,7 @@ export default function Customers() {
       <PageHead eyebrow="Ranked by expected net value" title="Customers">
         <SplitToggle value={params.split === 'all' ? 'all' : 'test'} onChange={(v) => set({ split: v })} />
       </PageHead>
+      <PageIntro page="customers" />
 
       <Tile data-tour="filters">
         <div className="filters">
@@ -45,22 +49,18 @@ export default function Customers() {
           </label>
           {Object.entries(FILTERS).map(([k, opts]) => (
             <label className="field" key={k}>{k[0].toUpperCase() + k.slice(1)}
-              <select value={params[k]} onChange={(e) => set({ [k]: e.target.value })}>
-                <option value="">All</option>
-                {opts.map((o) => <option key={o} value={o}>{o === 'Targeted' ? 'Any offer (targeted)' : o}</option>)}
-              </select>
+              <Select value={params[k]} onChange={(v) => set({ [k]: v })}
+                options={[{ value: '', label: 'All' }, ...opts.map((o) => ({ value: o, label: o === 'Targeted' ? 'Any offer (targeted)' : o }))]} />
             </label>
           ))}
           {/* Phones hide the table headers, so sorting moves into this dropdown (hidden on larger screens). */}
           <label className="field mobile-only" data-tour="sort">Sort by
-            <select value={`${params.sort}:${params.order}`} onChange={(e) => { const [sort, order] = e.target.value.split(':'); set({ sort, order }); }}>
-              <option value="exp_net:desc">Expected net ↓</option>
-              <option value="churn_prob:desc">Churn risk ↓</option>
-              <option value="clv:desc">Lifetime value ↓</option>
-              <option value="uplift:desc">Uplift ↓</option>
-              <option value="uplift:asc">Uplift ↑ (backfires first)</option>
-              <option value="id:asc">Customer ID A→Z</option>
-            </select>
+            <Select value={`${params.sort}:${params.order}`} onChange={(v) => { const [sort, order] = v.split(':'); set({ sort, order }); }}
+              options={[
+                { value: 'exp_net:desc', label: 'Expected net ↓' }, { value: 'churn_prob:desc', label: 'Churn risk ↓' },
+                { value: 'clv:desc', label: 'Lifetime value ↓' }, { value: 'uplift:desc', label: 'Uplift ↓' },
+                { value: 'uplift:asc', label: 'Uplift ↑ (backfires first)' }, { value: 'id:asc', label: 'Customer ID A→Z' },
+              ]} />
           </label>
           <button type="button" className="btn" onClick={() => { setSearch(''); setSp({}, { replace: true }); }}>Reset</button>
         </div>
@@ -71,7 +71,7 @@ export default function Customers() {
         <Tile className="busy-dim" aria-busy={isFetching}>
           <div className="tile-head">
             <h2 className="tile-title">{num(data.total)} customers</h2>
-            {isFetching && <span className="note">Updating…</span>}
+            <span className="note col-key">Columns: <Term k="churn-risk">churn risk</Term>, <Term k="clv">CLV</Term>, <Term k="uplift">uplift</Term>, <Term k="expected-net">exp. net</Term>{isFetching && ' · updating…'}</span>
           </div>
           {data.items.length === 0 ? <Empty>No customers match these filters.</Empty> : (
             <div className="table-wrap">
@@ -88,8 +88,8 @@ export default function Customers() {
                 </thead>
                 <tbody>
                   {data.items.map((c, i) => (
-                    <tr key={c.customerId} data-tour={i === 0 ? 'first-row' : undefined} className="clickable" onClick={() => navigate(`/customers/${c.customerId}`)}>
-                      <td className="c-id"><a href={`/customers/${c.customerId}`} onClick={(e) => { e.preventDefault(); navigate(`/customers/${c.customerId}`); }}><b>{c.customerId}</b></a>
+                    <tr key={c.customerId} data-tour={i === 0 ? 'first-row' : undefined} className="clickable" onClick={() => navigate(`/app/customers/${c.customerId}`)}>
+                      <td className="c-id"><a href={`/app/customers/${c.customerId}`} onClick={(e) => { e.preventDefault(); navigate(`/app/customers/${c.customerId}`); }}><b>{c.customerId}</b></a>
                         <div className="note">{c.features.contract} · {c.features.tenure_months} mo</div></td>
                       <td className={`num c-churn risk-${c.score.risk_level}`} data-label="Churn">{pct(c.score.churn_prob, 0)}</td>
                       <td className="num c-clv" data-label="CLV">{money(c.score.clv)}</td>

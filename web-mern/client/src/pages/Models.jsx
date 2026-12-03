@@ -2,6 +2,8 @@ import { useModels } from '../api/hooks.js';
 import { PageHead, Tile, Kpi, Loading, ErrorBox } from '../components/ui.jsx';
 import { DecileChart } from '../components/charts.jsx';
 import { pct, num } from '../utils/format.js';
+import { PageIntro } from '../learn/PageIntro.jsx';
+import { Term } from '../learn/Term.jsx';
 
 export default function Models() {
   const { data, isLoading, error, refetch } = useModels();
@@ -12,8 +14,9 @@ export default function Models() {
   return (
     <>
       <PageHead eyebrow="Evaluated live on the 1,409 test customers" title="Models" />
+      <PageIntro page="models" />
       <div className="bento">
-        <Kpi data-tour="m-kpi" className="dark" label="Churn ROC-AUC" value={e.rocAuc.toFixed(3)} sub="ranks a churner above a stayer this often" />
+        <Kpi data-tour="m-kpi" className="dark" label={<>Churn <Term k="roc-auc">ROC-AUC</Term></>} value={e.rocAuc.toFixed(3)} sub="ranks a churner above a stayer this often" />
         <Kpi data-tour="m-kpi" label="Churn PR-AUC" value={e.prAuc.toFixed(3)} sub={`base rate ${pct(e.baseRate)}`} />
         <Kpi data-tour="m-kpi" label="Brier score" value={e.brier.toFixed(3)} sub="probability error (lower is better)" />
         <Kpi data-tour="m-kpi" className="accent" label="Precision, top 5%" value={pct(e.topK[0].precision, 0)} sub={`${e.topK[0].lift}× better than random`} />

@@ -1,0 +1,52 @@
+// The "About this page" panel at the top of each page: the question it answers, who uses it,
+// what to do here, and the words worth knowing (each one opens its definition).
+export const INTROS = {
+  dashboard: {
+    question: 'Is a retention campaign worth running, and who should it target?',
+    who: 'Everyone. Managers use the headline numbers; agents jump to the action list.',
+    steps: ['Read the expected net value: the value a targeted campaign should keep.',
+      'Check the four segments: only Persuadables are worth an offer.',
+      'Open “Act on these first” to see who to contact.'],
+    terms: ['expected-net', 'roi', 'segments', 'revenue-at-risk', 'test-set'],
+  },
+  customers: {
+    question: 'Who should we contact, in what order, and with which offer?',
+    who: 'Retention agents working through calls and emails, and anyone checking a specific customer.',
+    steps: ['Start at the top: the list is ranked by expected net value.',
+      'Filter to “Any offer (targeted)” to see only customers worth contacting.',
+      'Never contact anyone marked “Do not contact”: they are Sleeping Dogs.'],
+    terms: ['churn-risk', 'clv', 'uplift', 'expected-net', 'sleeping-dog'],
+  },
+  customer: {
+    question: 'Why is this customer at risk, and what should we do about it?',
+    who: 'Whoever is about to contact this customer.',
+    steps: ['Check the recommended action and its expected value.',
+      'Read the top reasons: they are your talking points.',
+      'If the action is “Do not contact”, leave this customer alone.'],
+    terms: ['churn-risk', 'clv', 'uplift', 'shap'],
+  },
+  whatif: {
+    question: 'How would this customer’s risk change if something about them changed?',
+    who: 'Analysts testing offer ideas, such as contract upgrades or adding tech support.',
+    steps: ['Start from a real customer (open one and press “Open in what-if”) or from the default profile.',
+      'Change one input at a time so you can see its effect.',
+      'Compare the new churn risk and uplift with the “was” values.'],
+    terms: ['churn-risk', 'uplift', 'shap'],
+  },
+  planner: {
+    question: 'With our real costs and budget, what campaign should we run?',
+    who: 'Analysts and managers agreeing a campaign budget.',
+    steps: ['Enter what each offer really costs your company.',
+      'Add a budget cap if there is a fixed amount to spend.',
+      'Check the plan still beats a blanket discount in the policy comparison.'],
+    terms: ['expected-net', 'roi', 'persuadable', 'sleeping-dog', 'lost-cause'],
+  },
+  models: {
+    question: 'How accurate are the predictions behind every recommendation?',
+    who: 'Analysts and anyone who needs to trust the numbers before acting on them.',
+    steps: ['Check ROC-AUC: above 0.8 is good for churn prediction.',
+      'Look at the top-5% precision: that is how often your first calls reach real leavers.',
+      'Confirm the uplift bars rise from left to right.'],
+    terms: ['roc-auc', 'test-set', 'decile', 'uplift'],
+  },
+};
